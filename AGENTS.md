@@ -45,6 +45,12 @@ Every app made from this template should follow the same standard. The config fi
 
 These rules come from bugs that actually shipped in private PWAs behind Cloudflare Access. Keep this section the same in every app repo made from this template. Reference code that follows these rules: `public/sw.js`, `public/session.js`, `test/preview-server.mjs` and `test/session.spec.js` in this repo.
 
+### Naming: no personal info in public names
+
+- The workers.dev subdomain, Worker names, custom domains, repo names, and the app title must be generic. No real names, surnames, family members, church, employer, street, or town.
+- Why: every app URL shows `<app>.<subdomain>.workers.dev`, including the Cloudflare Access sign-in page, so anyone you send a link to (or anything that scrapes links) sees it. Renaming the subdomain later moves every Worker at once, kills the old URLs with no redirect, and forces every user to reinstall the PWA, sign in again, and re-enable push.
+- Before the first deploy, check the account's current subdomain. If it contains personal info, or no app exists yet, stop and work with the user to pick a generic name (e.g. a made-up word or a neutral phrase), and confirm it's free before any deploy.
+
 ### Auth and Cloudflare Access
 
 - [ ] **Sign in = full top-level navigation to the app root with a cache-buster: `location.href = "/?signin=" + Date.now()`.** Access answers with a 302 to `<team>.cloudflareaccess.com/cdn-cgi/access/login/<host>?...`. *Why:* a bare `/cdn-cgi/access/login` on the app host 404s, and `/api/me` lands the user on raw JSON.
@@ -108,6 +114,8 @@ These rules come from bugs that actually shipped in private PWAs behind Cloudfla
 - [ ] Tell users to close and reopen the installed app once to pick up a new SW.
 
 ### Pre-merge checklist (put the results in the PR description)
+
+- [ ] No personal info in the subdomain, Worker name, domain, app title, or any committed file.
 
 - [ ] `npm test` passes, including the Access-exact mock and the expired-session SW test.
 - [ ] Sign in goes to `/?signin=<ts>`; no `/cdn-cgi/access/login` or `/cdn-cgi/access/logout` links anywhere (`rg -n "cdn-cgi/access/(login|logout)" public src` is empty, apart from comments/tests).
