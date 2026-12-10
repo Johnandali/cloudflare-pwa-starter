@@ -86,6 +86,25 @@ test("manifests start at /, and the Update button only appears for a waiting wor
     assert.equal(JSON.parse(read(file)).start_url, "/", file);
   }
   const app = read("public/app.js");
-  assert.match(app, /reg\.waiting && navigator\.serviceWorker\.controller\) showUpdateToast\(\)/);
+  assert.match(app, /reg\.waiting && navigator\.serviceWorker\.controller\) showUpdateBanner\(\)/);
   assert.doesNotMatch(read("public/index.html"), /data-apply-update/);
+});
+
+test("update banner is fixed at the top, safe-area aware, never on first install, reloads once", () => {
+  const app = read("public/app.js");
+  const css = read("public/styles.css");
+  assert.match(app, /id = "update-banner"/);
+  assert.match(
+    app,
+    /New version ready<\/span><button type="button" class="primary-btn" data-apply-update>Update<\/button>/
+  );
+  assert.match(app, /sw\.state === "installed" && navigator\.serviceWorker\.controller/);
+  assert.match(app, /let updateReloading = false;/);
+  assert.doesNotMatch(app, /update-toast/);
+  const banner = css.match(/\.update-banner \{[\s\S]*?\n\}/)[0];
+  assert.match(banner, /position: fixed;\s*top: 0;/);
+  assert.match(css, /--update-h: calc\(\d+px \+ env\(safe-area-inset-top/);
+  assert.match(css, /html\.has-update-banner body \{\s*padding-top: var\(--update-h\);/);
+  assert.match(css, /html\.has-update-banner \.topbar \{\s*top: var\(--update-h\);/);
+  assert.doesNotMatch(css, /\.update-toast/);
 });

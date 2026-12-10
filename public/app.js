@@ -261,7 +261,7 @@ function renderPrefs() {
 
 function renderAbout() {
   return `<section class="page">
-    <div class="hero"><div><div class="eyebrow">About</div><h1>${escapeHtml(APP_TITLE)}</h1><p>Built from the pwa-starter template. When a new version is ready, an Update button appears at the bottom. Closing and reopening the installed app also picks it up.</p></div></div>
+    <div class="hero"><div><div class="eyebrow">About</div><h1>${escapeHtml(APP_TITLE)}</h1><p>Built from the pwa-starter template. When a new version is ready, a "New version ready" bar with an Update button appears at the top of the screen. Closing and reopening the installed app also picks it up.</p></div></div>
     <article class="card">
       <h2>Version</h2>
       <p>${escapeHtml(APP_VERSION.commit)} · ${escapeHtml(APP_VERSION.date)}</p>
@@ -464,28 +464,44 @@ window.addEventListener("appinstalled", () => {
   render();
 });
 
-function showUpdateToast() {
-  if (document.getElementById("update-toast")) return;
+// Update banner: a compact bar fixed to the top of the screen so it follows scroll.
+// Shown only when a new service worker is installed and waiting behind a controller
+// (never on first install). styles.css pushes the page down while it is visible.
+function showUpdateBanner() {
+  if (document.getElementById("update-banner")) return;
   const el = document.createElement("div");
-  el.id = "update-toast";
-  el.className = "update-toast";
+  el.id = "update-banner";
+  el.className = "update-banner";
   el.setAttribute("role", "status");
-  // Shown only when a new service worker is installed and waiting.
   el.innerHTML = `<span>New version ready</span><button type="button" class="primary-btn" data-apply-update>Update</button>`;
   el.querySelector("[data-apply-update]").addEventListener("click", applyUpdate);
   document.body.appendChild(el);
+  document.documentElement.classList.add("has-update-banner");
 }
 
-let applyUpdateClicked = false;
+// Update = SKIP_WAITING, then reload exactly once on controllerchange. If the swap never
+// reports (no waiting worker, or the event is missed) a short fallback reloads once anyway.
+let updateReloading = false;
+function reloadOnce() {
+  if (updateReloading) return;
+  updateReloading = true;
+  window.location.reload();
+}
+
 async function applyUpdate() {
-  applyUpdateClicked = true;
+  const button = document.querySelector("#update-banner [data-apply-update]");
+  if (button) button.disabled = true;
   try {
     const reg = await navigator.serviceWorker.getRegistration();
-    if (reg?.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+    if (reg?.waiting) {
+      reg.waiting.postMessage({ type: "SKIP_WAITING" });
+      setTimeout(reloadOnce, 1500);
+      return;
+    }
   } catch {
-    // Reload anyway so the phone picks up the new shell.
+    // Fall through to a plain reload.
   }
-  window.location.reload();
+  reloadOnce();
 }
 
 function watchForWaitingWorker(reg) {
@@ -493,7 +509,7 @@ function watchForWaitingWorker(reg) {
   const announce = (sw) => {
     if (!sw) return;
     const ready = () => {
-      if (sw.state === "installed" && navigator.serviceWorker.controller) showUpdateToast();
+      if (sw.state === "installed" && navigator.serviceWorker.controller) showUpdateBanner();
     };
     ready();
     sw.addEventListener("statechange", ready);
@@ -510,7 +526,7 @@ async function checkForAppUpdate() {
     if (!reg) return;
     watchForWaitingWorker(reg);
     await reg.update();
-    if (reg.waiting && navigator.serviceWorker.controller) showUpdateToast();
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner();
   } catch {
     // Ignore update checks when offline or Access blocks the worker.
   }
@@ -530,8 +546,7 @@ if ("serviceWorker" in navigator) {
     if (document.visibilityState === "visible") checkForAppUpdate();
   });
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!applyUpdateClicked) return;
-    window.location.reload();
+    if (document.getElementById("update-banner")) reloadOnce();
   });
 }
 

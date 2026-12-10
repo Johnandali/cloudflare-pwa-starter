@@ -23,7 +23,7 @@ Nothing in this repository is tied to a specific Cloudflare account. Everything 
 6. In the Cloudflare dashboard, open **Workers Builds**, connect this repo, production branch `main`, deploy command `npx wrangler deploy` (or `npm run deploy` to stamp the footer version first).
 7. For a **private** app, follow `docs/ACCESS_SETUP.md` (main Access application plus a PWA-assets bypass for the manifest, icons, `sw.js`, `launch.html`, and shell files). For a **public** app, do not enable Access and leave `TEAM_DOMAIN` / `POLICY_AUD` commented out.
 8. If the app needs a database, create a D1 database, uncomment the `d1_databases` binding (and a separate preview database under `env.previews`), then apply `migrations/` with `npm run db:migrate:local` / `npm run db:migrate:remote`.
-9. On every release, bump the service worker cache name in `public/sw.js` and deploy. Installed phones pick up the new version after a close/reopen, or by tapping **Update** (it only appears when a new version is waiting).
+9. On every release, bump the service worker cache name in `public/sw.js` and deploy. Installed phones pick up the new version after a close/reopen, or by tapping **Update** in the bar fixed at the top of the screen (it only appears when a new version is waiting).
 
 ## Placeholders to fill in
 
