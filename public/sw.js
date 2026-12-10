@@ -5,7 +5,7 @@
 // - Never intercept /sw.js, /cdn-cgi/*, /api/*, or ?signin= navigations.
 // - Precache only public assets; delete old caches only once the new one is filled.
 // - Offline and no cached shell: serve /offline.html (never used while online).
-const CACHE = "app-name-shell-v3";
+const CACHE = "app-name-shell-v4";
 const CACHE_PREFIX = "app-name-shell-";
 
 // Public assets only (they are in the Access PWA-assets bypass). Never put "/"

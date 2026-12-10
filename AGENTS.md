@@ -85,6 +85,7 @@ These rules come from bugs that actually shipped in private PWAs behind Cloudfla
 ### Updates
 
 - [ ] Show an **Update** button only when a new SW is waiting (`registration.waiting`, or a newly installed worker behind a controller). No always-visible Refresh/Update button. Tap = post `SKIP_WAITING`, reload on `controllerchange`.
+- [ ] The update banner ("New version ready" + **Update** button, `role="status"`) is a compact bar fixed at the **top** of the screen, so it stays visible while scrolling. It respects `env(safe-area-inset-top)`, pushes the page down while visible (body top padding, sticky headers offset by the banner height) and never covers header controls or Back buttons. It never appears on first install (a controller must already exist). Update reloads exactly once on `controllerchange` (loop guard plus a short fallback). Keep the wording identical in every app. *Why:* a bottom toast is easy to miss and sits under the home bar; John asked for it at the top, following the scroll.
 - [ ] Call `registration.update()` on app open and on `visibilitychange` to visible.
 
 ### Navigation and history
