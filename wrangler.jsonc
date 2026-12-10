@@ -1,0 +1,69 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Placeholder Worker name — change this and the env.previews name before the
+  // first deploy. This is a Cloudflare Worker with static assets, not Pages.
+  "name": "app-name",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-26",
+  "workers_dev": true,
+  // Keep preview URLs off for private (Access-protected) apps. A self-hosted
+  // Access policy on the main hostname does not cover version preview hosts.
+  "preview_urls": false,
+  "vars": {
+    // Uncomment and set these to turn on Cloudflare Access JWT checks.
+    // TEAM_DOMAIN is your Zero Trust team domain; POLICY_AUD is unique
+    // per Access application. Both are identifiers, not secrets.
+    // "TEAM_DOMAIN": "https://<your-team>.cloudflareaccess.com",
+    // "POLICY_AUD": "REPLACE_WITH_ACCESS_AUD",
+    "DEV_AUTH_BYPASS": "false"
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Send every request through the Worker so HTML and API responses both
+    // get security headers (stricter than the path lists on older apps).
+    "run_worker_first": true
+  },
+  // Optional D1. Uncomment after creating a database, then apply migrations.
+  // Never commit Cloudflare API tokens. database_id is an identifier, not a secret,
+  // but still replace the placeholder with the real id for this app only.
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "app-name",
+  //     "database_id": "REPLACE_WITH_D1_ID",
+  //     "migrations_dir": "migrations"
+  //   }
+  // ],
+  // Workers Builds runs non-main branch checks against this env so they do
+  // not fail the way a missing previews env can.
+  // When you add D1, also add a preview database binding here — do not point
+  // previews at the production database.
+  "env": {
+    "previews": {
+      "name": "app-name-previews",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        "DEV_AUTH_BYPASS": "false"
+        // "TEAM_DOMAIN": "https://<your-team>.cloudflareaccess.com",
+        // "POLICY_AUD": "REPLACE_WITH_PREVIEW_ACCESS_AUD"
+      },
+      "assets": {
+        "directory": "./public",
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": true
+      }
+      // "d1_databases": [
+      //   {
+      //     "binding": "DB",
+      //     "database_name": "app-name-previews",
+      //     "database_id": "REPLACE_WITH_PREVIEW_D1_ID",
+      //     "migrations_dir": "migrations"
+      //   }
+      // ]
+    }
+  }
+}

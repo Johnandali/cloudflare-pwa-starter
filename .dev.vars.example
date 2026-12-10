@@ -1,0 +1,12 @@
+# Local-only secrets and overrides. Copy to .dev.vars (gitignored) and fill in.
+# Never commit .dev.vars, and never put Cloudflare API tokens in GitHub secrets
+# or in this repo. Workers Builds uses the Cloudflare dashboard connection.
+
+# Allow signed-in API calls on localhost only. Never set this true in wrangler.jsonc.
+# DEV_AUTH_BYPASS=true
+# DEV_AUTH_EMAIL=you@example.com
+
+# Cloudflare Access (optional — leave unset for a public app).
+# Your Zero Trust team domain: https://<your-team>.cloudflareaccess.com
+# TEAM_DOMAIN=https://<your-team>.cloudflareaccess.com
+# POLICY_AUD=

@@ -1,0 +1,17 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+.mf/
+dist/
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

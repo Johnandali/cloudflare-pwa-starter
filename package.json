@@ -1,0 +1,23 @@
+{
+  "name": "app-name",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stamp": "node scripts/stamp-version.js",
+    "dev": "node scripts/stamp-version.js && wrangler dev",
+    "deploy": "node scripts/stamp-version.js && wrangler deploy",
+    "preview-server": "node test/preview-server.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply app-name --local",
+    "db:migrate:remote": "wrangler d1 migrations apply app-name --remote",
+    "test:unit": "node --test test/*.test.js",
+    "test:e2e": "playwright test",
+    "test": "node --test test/*.test.js && playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "prettier": "3.10.1",
+    "wrangler": "^4.168.0"
+  }
+}
