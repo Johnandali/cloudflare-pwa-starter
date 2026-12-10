@@ -51,6 +51,16 @@ These rules come from bugs that actually shipped in private PWAs behind Cloudfla
 - Why: every app URL shows `<app>.<subdomain>.workers.dev`, including the Cloudflare Access sign-in page, so anyone you send a link to (or anything that scrapes links) sees it. Renaming the subdomain later moves every Worker at once, kills the old URLs with no redirect, and forces every user to reinstall the PWA, sign in again, and re-enable push.
 - Before the first deploy, check the account's current subdomain. If it contains personal info, or no app exists yet, stop and work with the user to pick a generic name (e.g. a made-up word or a neutral phrase), and confirm it's free before any deploy.
 
+### No personal info in public files
+
+- Everything in `public/` (HTML, JS, CSS, `manifest*`, `sw.js`, icons) is served **without login**: the "PWA assets" Access bypass app lists those paths, and public sites have no login at all. Anyone with the URL can fetch it, and the service worker precache list shows exactly which files exist.
+- Never hardcode emails, names (yours, family, friends, church, employer), phone numbers, street addresses, Access allow-lists, account or zone IDs, tokens, or demo/mock data built from real people in a public file. Use `you@example.com`-style placeholders.
+- Owner, admin and role checks run **server-side after JWT verification**. The API returns only a flag (for example `{ "canSeeAll": true }`), never the list of allowed addresses. A client-side `if (email === "...")` is a leak even when the real data is protected.
+- Demo or sample data for local preview must use made-up people on `example.com`, and stay gated to `localhost`.
+- Add and keep `test/public-pii.test.js`: it scans the public asset directory and fails on any email address (other than `@example.*` and `@users.noreply.github.com`) or phone number. Don't weaken it to land a change; fix the file.
+- Why: an app once shipped its two owners' emails in a public `app.js` to decide who was an admin. The data was safe behind Access, but the addresses were readable by anyone with the URL. Keep Access allow-lists and server-side admin lists in Worker code or env vars, never in `public/`.
+- Check before merging: `rg -n -i "@[a-z0-9-]+\.[a-z]{2,}" public` shows only placeholders, and `curl -s https://<app>.<your-subdomain>.workers.dev/<each public file>` after deploy shows the same.
+
 ### Auth and Cloudflare Access
 
 - [ ] **Sign in = full top-level navigation to the app root with a cache-buster: `location.href = "/?signin=" + Date.now()`.** Access answers with a 302 to `<team>.cloudflareaccess.com/cdn-cgi/access/login/<host>?...`. *Why:* a bare `/cdn-cgi/access/login` on the app host 404s, and `/api/me` lands the user on raw JSON.
@@ -115,6 +125,7 @@ These rules come from bugs that actually shipped in private PWAs behind Cloudfla
 
 ### Pre-merge checklist (put the results in the PR description)
 
+- [ ] No personal info in public files: `npm test` includes `test/public-pii.test.js` (no emails or phone numbers under `public/`), and owner/role checks are server-side flags only.
 - [ ] No personal info in the subdomain, Worker name, domain, app title, or any committed file.
 
 - [ ] `npm test` passes, including the Access-exact mock and the expired-session SW test.
